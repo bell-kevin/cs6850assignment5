@@ -4,6 +4,7 @@
 #include <thread>
 #include <mutex>
 #include <print>
+#include <algorithm>
 
 using std::istream;
 using std::ifstream;
@@ -23,19 +24,36 @@ struct Item{
    }
 };
 
+struct Task {
+  int first{0};
+  int second{0};
+};
+
 // Global data for worker threads
 vector<Item> gItems;
 int gCapacity{0};
 Item gBest;
 mutex bestMutex;
-unsigned int nextIndex{0};
-mutex indexMutex;
+vector<Task> gTasks;
+unsigned int nextTask{0};
+mutex taskMutex;
+
+void buildTasks()
+{
+   gTasks.clear();
+   for (size_t i = 0; i < gItems.size(); ++i) {
+      for (size_t j = i + 1; j < gItems.size(); ++j) {
+         gTasks.push_back(Task{static_cast<int>(i), static_cast<int>(j)});
+      }
+   }
+   nextTask = 0;
+}
 
 Item solve(const vector<Item>& items, Item best, int capacity, int offset){
    Item total = best;
    Item localBest;
-   for (int i = offset; i<items.size(); i++){
-      if (items[i].weight < capacity){
+   for (size_t i = offset; i<items.size(); i++){
+      if (items[i].weight <= capacity){
          total.weight += items[i].weight;
          total.value += items[i].value;
 		     localBest = total;
@@ -53,21 +71,24 @@ Item solve(const vector<Item>& items, Item best, int capacity, int offset){
 void worker()
 {
    while (true) {
-      unsigned int start{0};
+      Task task;
       {
-         std::scoped_lock lock(indexMutex);
-         if (nextIndex >= gItems.size()) {
+         std::scoped_lock lock(taskMutex);
+         if (nextTask >= gTasks.size()) {
             return;
          }
-         start = nextIndex++;
+         task = gTasks[nextTask++];
       }
 
-      if (gItems[start].weight > gCapacity) {
+      Item current;
+      current.weight = gItems[task.first].weight + gItems[task.second].weight;
+      current.value  = gItems[task.first].value  + gItems[task.second].value;
+
+      if (current.weight > gCapacity) {
          continue;
       }
 
-      Item current{gItems[start].weight, gItems[start].value};
-      Item localBest = solve(gItems, current, gCapacity - gItems[start].weight, start + 1);
+      Item localBest = solve(gItems, current, gCapacity - current.weight, task.second + 1);
 
       {
          std::scoped_lock lock(bestMutex);
@@ -98,6 +119,15 @@ int main(int argc, char* argv[]){
     gItems.push_back(nextItem);
   }
 
+  buildTasks();
+
+  // Best single item initialization
+  for (const auto& item : gItems) {
+    if (item.weight <= gCapacity && item.value > gBest.value) {
+      gBest = item;
+    }
+  }
+
   unsigned int numThreads = std::stoul(argv[2]);
   if (numThreads == 0) {
     println("Number of threads must be > 0");
@@ -106,7 +136,7 @@ int main(int argc, char* argv[]){
 
   println("Number of Items: {}", gItems.size());
 
-  unsigned int spawn = std::min(numThreads, static_cast<unsigned int>(gItems.size()));
+  unsigned int spawn = std::min(numThreads, static_cast<unsigned int>(gTasks.size()));
   vector<thread> threads;
   for (unsigned int i = 0; i < spawn; ++i){
     threads.emplace_back(worker);

@@ -81,6 +81,7 @@ int main(int argc, char* argv[])
   if (argc > 1) {
     numThreads = std::stoul(argv[1]);
   }
+  println("Launching with {} threads", numThreads);
   createArray();
   println("Loading random numbers");
   loadRandomNumbers();
@@ -106,6 +107,8 @@ int main(int argc, char* argv[])
   std::chrono::duration<double, std::milli> fp_ms = t2 - t1;
   println("Count completed in {:.2f} milliseconds", fp_ms.count());
   println("Counted {} sixes", count);
+
+  reclaimArray();
 
   return 0;
 }
