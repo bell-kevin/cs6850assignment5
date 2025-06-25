@@ -12,7 +12,7 @@ using std::thread;
 using std::mutex;
 
 mutex theMutex; // A shared resource to make code run by no more than 1 thread at a time
-unsigned int numThreads{ 1000 };
+unsigned int numThreads{ 4 };
 unsigned int currentWorkUnit{ 0 };
 unsigned int numWorkUnits{ 1000 };
 unsigned int count{ 0 };
@@ -76,14 +76,16 @@ void doWork(int i)
 
 }
 
-int main()
+int main(int argc, char* argv[])
 {
+  if (argc > 1) {
+    numThreads = std::stoul(argv[1]);
+  }
   createArray();
   println("Loading random numbers");
   loadRandomNumbers();
   println("Counting sixes");
 
-  int numThreads = 4;
   auto t1 = std::chrono::high_resolution_clock::now();
 
   // create threads
