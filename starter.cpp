@@ -235,7 +235,5 @@ int main(int argc, char* argv[]){
     double t2 = runOptimization2(c, best2);
     println("{:>7} {:>12.2f} {:>12.2f}", c, t1, t2);
   }
-  println("What still needs to be done?");
-
   return 0;
 }
