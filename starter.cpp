@@ -208,24 +208,14 @@ double runOptimization2(unsigned int numThreads, Item& bestOut)
    return elapsed.count();
 }
 
-int main(int argc, char* argv[]){
-  if (argc != 3){
-    println("Usage: assign1 input_file max_threads");
-    return 1;
+void processFile(const char* fileName, unsigned int numThreads)
+{
+  if (!loadInput(fileName)) {
+    println("Could not open {}", fileName);
+    return;
   }
 
-  if (!loadInput(argv[1])) {
-    println("Could not open {}", argv[1]);
-    return 1;
-  }
-
-  unsigned int numThreads = std::stoul(argv[2]);
-  if (numThreads == 0) {
-    println("Number of threads must be > 0");
-    return 1;
-  }
-
-  println("Processing {} with {} item(s)", argv[1], gItems.size());
+  println("Processing {} with {} item(s)", fileName, gItems.size());
   const unsigned int counts[] = {1,2,4,8,16,32,64};
   println("{:>7} {:>12} {:>12}", "Threads", "Opt1(ms)", "Opt2(ms)");
   for (unsigned int c : counts) {
@@ -234,6 +224,23 @@ int main(int argc, char* argv[]){
     double t1 = runOptimization1(c, best1);
     double t2 = runOptimization2(c, best2);
     println("{:>7} {:>12.2f} {:>12.2f}", c, t1, t2);
+  }
+}
+
+int main(int argc, char* argv[]){
+  if (argc < 3){
+    println("Usage: assign1 input_file [input_file2 ...] max_threads");
+    return 1;
+  }
+
+  unsigned int numThreads = std::stoul(argv[argc - 1]);
+  if (numThreads == 0) {
+    println("Number of threads must be > 0");
+    return 1;
+  }
+
+  for (int i = 1; i < argc - 1; ++i) {
+    processFile(argv[i], numThreads);
   }
   return 0;
 }
