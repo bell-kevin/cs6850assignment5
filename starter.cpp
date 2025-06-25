@@ -5,6 +5,7 @@
 #include <mutex>
 #include <format>
 #include <algorithm>
+#include <chrono>
 
 using std::istream;
 using std::ifstream;
@@ -169,13 +170,16 @@ void runOptimization1(unsigned int numThreads)
 
    unsigned int spawn = std::min(numThreads, static_cast<unsigned int>(gItems.size()));
    vector<thread> threads;
+   auto start = std::chrono::high_resolution_clock::now();
    for (unsigned int i = 0; i < spawn; ++i) {
       threads.emplace_back(workerOpt1);
    }
    for (auto& t : threads) {
       t.join();
    }
-   println("[Opt1] Optimal weight {} value {}", gBest1.weight, gBest1.value);
+   auto end = std::chrono::high_resolution_clock::now();
+   std::chrono::duration<double, std::milli> elapsed = end - start;
+   println("[Opt1] Optimal weight {} value {} in {:.2f} ms", gBest1.weight, gBest1.value, elapsed.count());
 }
 
 void runOptimization2(unsigned int numThreads)
@@ -190,13 +194,16 @@ void runOptimization2(unsigned int numThreads)
 
    unsigned int spawn = std::min(numThreads, static_cast<unsigned int>(gTasks.size()));
    vector<thread> threads;
+   auto start = std::chrono::high_resolution_clock::now();
    for (unsigned int i = 0; i < spawn; ++i) {
       threads.emplace_back(workerOpt2);
    }
    for (auto& t : threads) {
       t.join();
    }
-   println("[Opt2] Optimal weight {} value {}", gBest2.weight, gBest2.value);
+   auto end = std::chrono::high_resolution_clock::now();
+   std::chrono::duration<double, std::milli> elapsed = end - start;
+   println("[Opt2] Optimal weight {} value {} in {:.2f} ms", gBest2.weight, gBest2.value, elapsed.count());
 }
 
 int main(int argc, char* argv[]){
