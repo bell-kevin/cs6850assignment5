@@ -52,8 +52,8 @@ unsigned int nextTask{0};
 mutex taskMutex;
 
 bool loadInput(const char* fileName);
-void runOptimization1(unsigned int numThreads);
-void runOptimization2(unsigned int numThreads);
+double runOptimization1(unsigned int numThreads, Item& bestOut);
+double runOptimization2(unsigned int numThreads, Item& bestOut);
 
 bool loadInput(const char* fileName)
 {
@@ -158,7 +158,7 @@ void workerOpt2()
    }
 }
 
-void runOptimization1(unsigned int numThreads)
+double runOptimization1(unsigned int numThreads, Item& bestOut)
 {
    gBest1 = {};
    nextStart = 0;
@@ -179,10 +179,11 @@ void runOptimization1(unsigned int numThreads)
    }
    auto end = std::chrono::high_resolution_clock::now();
    std::chrono::duration<double, std::milli> elapsed = end - start;
-   println("[Opt1] Optimal weight {} value {} in {:.2f} ms", gBest1.weight, gBest1.value, elapsed.count());
+   bestOut = gBest1;
+   return elapsed.count();
 }
 
-void runOptimization2(unsigned int numThreads)
+double runOptimization2(unsigned int numThreads, Item& bestOut)
 {
    gBest2 = {};
    buildTasks();
@@ -203,7 +204,8 @@ void runOptimization2(unsigned int numThreads)
    }
    auto end = std::chrono::high_resolution_clock::now();
    std::chrono::duration<double, std::milli> elapsed = end - start;
-   println("[Opt2] Optimal weight {} value {} in {:.2f} ms", gBest2.weight, gBest2.value, elapsed.count());
+   bestOut = gBest2;
+   return elapsed.count();
 }
 
 int main(int argc, char* argv[]){
@@ -224,8 +226,16 @@ int main(int argc, char* argv[]){
   }
 
   println("Processing {} with {} item(s)", argv[1], gItems.size());
-  runOptimization1(numThreads);
-  runOptimization2(numThreads);
+  const unsigned int counts[] = {1,2,4,8,16,32,64};
+  println("{:>7} {:>12} {:>12}", "Threads", "Opt1(ms)", "Opt2(ms)");
+  for (unsigned int c : counts) {
+    if (c > numThreads) break;
+    Item best1, best2;
+    double t1 = runOptimization1(c, best1);
+    double t2 = runOptimization2(c, best2);
+    println("{:>7} {:>12.2f} {:>12.2f}", c, t1, t2);
+  }
+  println("What still needs to be done?");
 
   return 0;
 }
