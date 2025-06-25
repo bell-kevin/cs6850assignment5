@@ -200,27 +200,25 @@ void runOptimization2(unsigned int numThreads)
 }
 
 int main(int argc, char* argv[]){
-  if (argc < 3){
-    println("Usage: assign1 max_threads input1 [input2 ...]");
+  if (argc != 3){
+    println("Usage: assign1 input_file max_threads");
     return 1;
   }
 
-  unsigned int numThreads = std::stoul(argv[1]);
+  if (!loadInput(argv[1])) {
+    println("Could not open {}", argv[1]);
+    return 1;
+  }
+
+  unsigned int numThreads = std::stoul(argv[2]);
   if (numThreads == 0) {
     println("Number of threads must be > 0");
     return 1;
   }
 
-  for (int i = 2; i < argc; ++i) {
-    if (!loadInput(argv[i])) {
-      println("Could not open {}", argv[i]);
-      continue;
-    }
+  println("Processing {} with {} item(s)", argv[1], gItems.size());
+  runOptimization1(numThreads);
+  runOptimization2(numThreads);
 
-    println("Processing {} with {} item(s)", argv[i], gItems.size());
-    runOptimization1(numThreads);
-    runOptimization2(numThreads);
-    println("");
-  }
   return 0;
 }
