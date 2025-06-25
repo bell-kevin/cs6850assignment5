@@ -233,19 +233,32 @@ void processFile(const char* fileName, unsigned int numThreads)
 }
 
 int main(int argc, char* argv[]){
-  if (argc < 3){
-    println("Usage: assign1 input_file [input_file2 ...] max_threads");
+  if (argc < 2){
+    println("Usage: assign1 [input_file ...] max_threads");
+    println("If no input files are provided, the program will process input1.txt \u2013 input5.txt");
     return 1;
   }
 
-  unsigned int numThreads = std::stoul(argv[argc - 1]);
+  unsigned int numThreads;
+  std::vector<std::string> files;
+
+  if (argc == 2) {
+    numThreads = std::stoul(argv[1]);
+    files = {"input1.txt", "input2.txt", "input3.txt", "input4.txt", "input5.txt"};
+  } else {
+    numThreads = std::stoul(argv[argc - 1]);
+    for (int i = 1; i < argc - 1; ++i) {
+      files.emplace_back(argv[i]);
+    }
+  }
+
   if (numThreads == 0) {
     println("Number of threads must be > 0");
     return 1;
   }
 
-  for (int i = 1; i < argc - 1; ++i) {
-    processFile(argv[i], numThreads);
+  for (const auto& f : files) {
+    processFile(f.c_str(), numThreads);
   }
   return 0;
 }
