@@ -1,15 +1,22 @@
 // Compile with g++ -std=c++23 -O3 tlp.cc -o tlp.x -lpthread
-#include <print>
+#include <format>
+#include <iostream>
+#include <sstream>
 #include <vector>
 #include <random>
 #include <thread>
 #include <mutex>
 
-using std::print;
-using std::println;
+using std::format;
+using std::cout;
 using std::vector;
 using std::thread;
 using std::mutex;
+
+template<typename... Args>
+void println(const std::string_view fmt, Args&&... args) {
+    cout << std::vformat(fmt, std::make_format_args(args...)) << '\n';
+}
 
 mutex theMutex; // A shared resource to make code run by no more than 1 thread at a time
 unsigned int numThreads{ 4 };
@@ -43,7 +50,9 @@ void reclaimArray() {
 
 void doWork(int i)
 {
-  println("Child thread assigned name {} with id #{}", i, std::this_thread::get_id());
+  std::ostringstream os;
+  os << std::this_thread::get_id();
+  println("Child thread assigned name {} with id #{}", i, os.str());
   int localCount{ 0 };
   int localWorkUnit{ 0 };
   while (true) {
@@ -96,7 +105,9 @@ int main(int argc, char* argv[])
   }
 
   // The main thread continues and doesn't wait for the children it created
-  std::println("This main thread moved on: #{}", std::this_thread::get_id());
+  std::ostringstream main_os;
+  main_os << std::this_thread::get_id();
+  println("This main thread moved on: #{}", main_os.str());
 
   // The main thread now waits for each child thread to finish one-by-one
   for (auto &t : threads) {
