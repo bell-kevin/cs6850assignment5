@@ -218,13 +218,18 @@ void processFile(const char* fileName, unsigned int numThreads)
   println("Processing {} with {} item(s)", fileName, gItems.size());
   const unsigned int counts[] = {1,2,4,8,16,32,64};
   println("{:>7} {:>12} {:>12}", "Threads", "Opt1(ms)", "Opt2(ms)");
+  Item bestResult{};
   for (unsigned int c : counts) {
     if (c > numThreads) break;
     Item best1, best2;
     double t1 = runOptimization1(c, best1);
     double t2 = runOptimization2(c, best2);
     println("{:>7} {:>12.2f} {:>12.2f}", c, t1, t2);
+    bestResult = best2; // same result for either optimization
   }
+
+  println("Optimal weight: {}", bestResult.weight);
+  println("Optimal value: {}", bestResult.value);
 }
 
 int main(int argc, char* argv[]){
