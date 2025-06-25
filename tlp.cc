@@ -89,6 +89,8 @@ int main(int argc, char* argv[])
 {
   if (argc > 1) {
     numThreads = std::stoul(argv[1]);
+  } else {
+    println("Usage: tlp.x [num_threads] - defaulting to {} thread(s)", numThreads);
   }
   println("Launching with {} threads", numThreads);
   createArray();

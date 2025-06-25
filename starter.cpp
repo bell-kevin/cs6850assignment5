@@ -37,11 +37,37 @@ struct Task {
 // Global data for worker threads
 vector<Item> gItems;
 int gCapacity{0};
-Item gBest;
+Item gBest1; // best for optimization 1
+Item gBest2; // best for optimization 2
 mutex bestMutex;
+
+// Data for optimization 1
+unsigned int nextStart{0};
+mutex startMutex;
+
+// Data for optimization 2
 vector<Task> gTasks;
 unsigned int nextTask{0};
 mutex taskMutex;
+
+bool loadInput(const char* fileName);
+void runOptimization1(unsigned int numThreads);
+void runOptimization2(unsigned int numThreads);
+
+bool loadInput(const char* fileName)
+{
+   ifstream infile(fileName);
+   if (!infile) {
+      return false;
+   }
+   infile >> gCapacity;
+   gItems.clear();
+   Item nextItem;
+   while (infile >> nextItem) {
+      gItems.push_back(nextItem);
+   }
+   return true;
+}
 
 void buildTasks()
 {
@@ -73,7 +99,34 @@ Item solve(const vector<Item>& items, Item best, int capacity, int offset){
    return best;
 }
 
-void worker()
+void workerOpt1()
+{
+   while (true) {
+      unsigned int index;
+      {
+         std::scoped_lock lock(startMutex);
+         if (nextStart >= gItems.size()) {
+            return;
+         }
+         index = nextStart++;
+      }
+
+      if (gItems[index].weight > gCapacity) {
+         continue;
+      }
+
+      Item current{gItems[index].weight, gItems[index].value};
+      Item localBest = solve(gItems, current, gCapacity - current.weight, index + 1);
+      {
+         std::scoped_lock lock(bestMutex);
+         if (localBest.value > gBest1.value) {
+            gBest1 = localBest;
+         }
+      }
+   }
+}
+
+void workerOpt2()
 {
    while (true) {
       Task task;
@@ -97,60 +150,77 @@ void worker()
 
       {
          std::scoped_lock lock(bestMutex);
-         if (localBest.value > gBest.value) {
-            gBest = localBest;
+         if (localBest.value > gBest2.value) {
+            gBest2 = localBest;
          }
       }
    }
 }
 
+void runOptimization1(unsigned int numThreads)
+{
+   gBest1 = {};
+   nextStart = 0;
+   for (const auto& item : gItems) {
+      if (item.weight <= gCapacity && item.value > gBest1.value) {
+         gBest1 = item;
+      }
+   }
+
+   unsigned int spawn = std::min(numThreads, static_cast<unsigned int>(gItems.size()));
+   vector<thread> threads;
+   for (unsigned int i = 0; i < spawn; ++i) {
+      threads.emplace_back(workerOpt1);
+   }
+   for (auto& t : threads) {
+      t.join();
+   }
+   println("[Opt1] Optimal weight {} value {}", gBest1.weight, gBest1.value);
+}
+
+void runOptimization2(unsigned int numThreads)
+{
+   gBest2 = {};
+   buildTasks();
+   for (const auto& item : gItems) {
+      if (item.weight <= gCapacity && item.value > gBest2.value) {
+         gBest2 = item;
+      }
+   }
+
+   unsigned int spawn = std::min(numThreads, static_cast<unsigned int>(gTasks.size()));
+   vector<thread> threads;
+   for (unsigned int i = 0; i < spawn; ++i) {
+      threads.emplace_back(workerOpt2);
+   }
+   for (auto& t : threads) {
+      t.join();
+   }
+   println("[Opt2] Optimal weight {} value {}", gBest2.weight, gBest2.value);
+}
+
 int main(int argc, char* argv[]){
-
   if (argc < 3){
-    println("Usage: assign1 input_file max_threads");
+    println("Usage: assign1 max_threads input1 [input2 ...]");
     return 1;
   }
 
-  ifstream infile(argv[1]);
-  if (!infile){
-    println("Could not open {}", argv[1]);
-    return 1;
-  }
-
-  infile >> gCapacity;
-  gItems.clear();
-  Item nextItem;
-  while (infile >> nextItem){
-    gItems.push_back(nextItem);
-  }
-
-  buildTasks();
-
-  // Best single item initialization
-  for (const auto& item : gItems) {
-    if (item.weight <= gCapacity && item.value > gBest.value) {
-      gBest = item;
-    }
-  }
-
-  unsigned int numThreads = std::stoul(argv[2]);
+  unsigned int numThreads = std::stoul(argv[1]);
   if (numThreads == 0) {
     println("Number of threads must be > 0");
     return 1;
   }
 
-  println("Number of Items: {}", gItems.size());
-  println("Using {} thread(s)", numThreads);
+  for (int i = 2; i < argc; ++i) {
+    if (!loadInput(argv[i])) {
+      println("Could not open {}", argv[i]);
+      continue;
+    }
 
-  unsigned int spawn = std::min(numThreads, static_cast<unsigned int>(gTasks.size()));
-  vector<thread> threads;
-  for (unsigned int i = 0; i < spawn; ++i){
-    threads.emplace_back(worker);
+    println("Processing {} with {} item(s)", argv[i], gItems.size());
+    runOptimization1(numThreads);
+    runOptimization2(numThreads);
+    println("");
   }
-
-  for (auto& t : threads){
-    t.join();
-  }
-
-  println("Optimal weight {} value {}", gBest.weight, gBest.value);
+  return 0;
 }
