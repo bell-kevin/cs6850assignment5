@@ -3,16 +3,21 @@
 #include <vector>
 #include <thread>
 #include <mutex>
-#include <print>
+#include <format>
 #include <algorithm>
 
 using std::istream;
 using std::ifstream;
 using std::vector;
-using std::print;
-using std::println;
+using std::format;
+using std::cout;
 using std::thread;
 using std::mutex;
+
+template<typename... Args>
+void println(const std::string_view fmt, Args&&... args) {
+    cout << std::vformat(fmt, std::make_format_args(args...)) << '\n';
+}
 
 struct Item{
   int weight{ 0 };
@@ -135,6 +140,7 @@ int main(int argc, char* argv[]){
   }
 
   println("Number of Items: {}", gItems.size());
+  println("Using {} thread(s)", numThreads);
 
   unsigned int spawn = std::min(numThreads, static_cast<unsigned int>(gTasks.size()));
   vector<thread> threads;
@@ -146,5 +152,5 @@ int main(int argc, char* argv[]){
     t.join();
   }
 
-  println("{} {}", gBest.weight, gBest.value);
+  println("Optimal weight {} value {}", gBest.weight, gBest.value);
 }
