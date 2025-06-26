@@ -11,12 +11,19 @@ kb24850@morpheus:~/cs6850-sum25$ ./assign5 64
 Processing input1.txt with 5 item(s)
 
 Threads     Opt1(ms)     Opt2(ms)
+
       1         0.40         0.18
+      
       2         0.29         0.29
+      
       4         0.44         0.36
+      
       8         0.53         0.75
+      
      16         0.43         0.91
+     
      32         0.39         0.91
+     
      64         0.44         0.86
      
 Optimal weight: 8
@@ -26,13 +33,21 @@ Optimal value: 15
 Processing input2.txt with 13 item(s)
 
 Threads     Opt1(ms)     Opt2(ms)
+
       1         0.18         0.16
+      
       2         0.19         0.21
+      
       4         0.30         0.28
+      
       8         0.62         0.63
+      
      16         0.97         1.30
+     
      32         1.03         2.61
+     
      64         1.07         4.22
+     
 Optimal weight: 144
 
 Optimal value: 194
@@ -40,13 +55,21 @@ Optimal value: 194
 Processing input3.txt with 24 item(s)
 
 Threads     Opt1(ms)     Opt2(ms)
+
       1        90.77        90.92
+      
       2        55.62        46.57
+      
       4        49.84        37.24
+      
       8        36.91        34.40
+      
      16        39.29        39.51
+     
      32        46.83        36.32
+     
      64        56.45        37.78
+     
 Optimal weight: 398
 
 Optimal value: 501
@@ -54,12 +77,19 @@ Optimal value: 501
 Processing input4.txt with 28 item(s)
 
 Threads     Opt1(ms)     Opt2(ms)
+
       1      1111.89      1112.22
+      
       2       589.34       586.03
+      
       4       585.86       307.17
+      
       8       584.55       306.85
+      
      16       571.88       310.39
+     
      32       583.48       321.89
+     
      64       568.92       309.76
      
 Optimal weight: 546
@@ -69,12 +99,19 @@ Optimal value: 638
 Processing input5.txt with 33 item(s)
 
 Threads     Opt1(ms)     Opt2(ms)
+
       1     34795.33     34775.92
+      
       2     17624.79     18350.59
+      
       4     17514.08      9228.52
+      
       8     17610.74      8907.83
+      
      16     17525.05      9023.29
+     
      32     17590.83      9379.97
+     
      64     17509.37      9110.67
      
 Optimal weight: 562
