@@ -8,13 +8,13 @@
 Compile with:
 
 ```bash
-g++ -std=c++23 -O3 starter.cpp -o assign1 -lpthread
+g++ -std=c++23 -O3 starter.cpp -o assign5 -lpthread
 ```
 
 Run the program with the desired number of threads and optional input files:
 
 ```bash
-./assign1 [input_file ...] max_threads
+./assign5 [input_file ...] max_threads
 ```
 
 If no input files are specified the program automatically processes
