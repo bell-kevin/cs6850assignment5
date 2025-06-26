@@ -14,7 +14,8 @@ g++ -std=c++23 -O3 starter.cpp -o assign5 -lpthread
 Run the program with the desired number of threads and optional input files:
 
 ```bash
-./assign5 [input_file ...] max_threads
+./assign5 64
+
 ```
 
 If no input files are specified the program automatically processes
